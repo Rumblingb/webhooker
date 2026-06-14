@@ -1,0 +1,14 @@
+# Smithery Deployment Config for WebHooker
+# https://smithery.ai
+
+name: webhooker
+version: 1.0.0
+description: Webhook tester & inspector MCP server — receive, inspect, replay, and forward webhooks.
+
+entrypoint: python server.py
+
+transport:
+  type: stdio
+
+config:
+  env: {}

@@ -1,0 +1,15 @@
+{
+  "name": "webhooker",
+  "version": "1.0.0",
+  "description": "Webhook tester & inspector MCP server — receive, inspect, replay, and forward webhooks.",
+  "author": "AgentPay Labs",
+  "license": "MIT",
+  "repository": "https://github.com/Rumblingb/webhooker",
+  "keywords": ["webhook", "testing", "http", "mcp", "developer-tools"],
+  "entrypoint": "server.py",
+  "transport": "stdio",
+  "pricing": {
+    "free": "50 calls",
+    "pro": "$9/month"
+  }
+}

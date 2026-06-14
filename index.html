@@ -1,0 +1,255 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>WebHooker — Webhook Tester & Inspector MCP Server</title>
+<meta name="description" content="Receive, inspect, replay, and forward webhook payloads from your MCP client. Built by AgentPay Labs.">
+<style>
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    background: #0a0a0f;
+    color: #e0e0e0;
+    font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
+    line-height: 1.6;
+    min-height: 100vh;
+  }
+  .gradient-bg {
+    background: linear-gradient(135deg, #0a0a0f 0%, #1a0f0a 50%, #0f0a0f 100%);
+    min-height: 100vh;
+  }
+  .container { max-width: 960px; margin: 0 auto; padding: 2rem 1.5rem; }
+
+  /* Hero */
+  .hero { text-align: center; padding: 4rem 0 3rem; }
+  .hero h1 {
+    font-size: 3rem;
+    font-weight: 800;
+    background: linear-gradient(135deg, #f97316, #ef4444, #f59e0b);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    background-clip: text;
+    margin-bottom: 0.5rem;
+  }
+  .hero .subtitle { color: #94a3b8; font-size: 1.2rem; margin-bottom: 1.5rem; }
+  .badge-row { display: flex; gap: 0.5rem; justify-content: center; flex-wrap: wrap; margin-bottom: 2rem; }
+  .badge {
+    background: #1e1e2e;
+    color: #f97316;
+    padding: 0.3rem 0.8rem;
+    border-radius: 999px;
+    font-size: 0.8rem;
+    font-weight: 600;
+    border: 1px solid #f9731640;
+  }
+
+  /* CTA */
+  .cta-btn {
+    display: inline-block;
+    background: linear-gradient(135deg, #f97316, #ef4444);
+    color: #fff;
+    padding: 0.9rem 2.5rem;
+    border-radius: 8px;
+    font-size: 1.1rem;
+    font-weight: 700;
+    text-decoration: none;
+    transition: transform 0.2s, box-shadow 0.2s;
+    box-shadow: 0 4px 20px rgba(249, 115, 22, 0.3);
+  }
+  .cta-btn:hover { transform: translateY(-2px); box-shadow: 0 6px 30px rgba(249, 115, 22, 0.5); }
+
+  /* Tool Grid */
+  .section-title {
+    font-size: 1.5rem;
+    font-weight: 700;
+    color: #f97316;
+    margin: 2rem 0 1rem;
+  }
+  .tool-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+    gap: 1rem;
+    margin-bottom: 2rem;
+  }
+  .tool-card {
+    background: #151520;
+    border: 1px solid #2a2a3a;
+    border-radius: 10px;
+    padding: 1.2rem;
+    transition: border-color 0.2s;
+  }
+  .tool-card:hover { border-color: #f9731660; }
+  .tool-card .tool-name {
+    font-family: 'Fira Code', 'Consolas', monospace;
+    color: #f97316;
+    font-weight: 700;
+    font-size: 0.95rem;
+    margin-bottom: 0.3rem;
+  }
+  .tool-card .tool-desc { color: #94a3b8; font-size: 0.85rem; }
+
+  /* Pricing */
+  .pricing-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+    gap: 1rem;
+    margin-bottom: 2rem;
+  }
+  .pricing-card {
+    background: #151520;
+    border: 1px solid #2a2a3a;
+    border-radius: 10px;
+    padding: 1.5rem;
+    text-align: center;
+  }
+  .pricing-card.pro {
+    border-color: #f9731650;
+    background: linear-gradient(135deg, #151520, #1f1510);
+  }
+  .pricing-card .plan { font-size: 0.85rem; color: #94a3b8; text-transform: uppercase; letter-spacing: 2px; }
+  .pricing-card .price { font-size: 2.5rem; font-weight: 800; color: #f97316; margin: 0.5rem 0; }
+  .pricing-card .price span { font-size: 1rem; color: #94a3b8; }
+  .pricing-card .feature { color: #94a3b8; font-size: 0.85rem; margin: 0.3rem 0; }
+
+  /* Code Block */
+  .code-block {
+    background: #0d0d1a;
+    border: 1px solid #2a2a3a;
+    border-radius: 8px;
+    padding: 1.2rem;
+    margin: 1rem 0;
+    overflow-x: auto;
+    font-family: 'Fira Code', 'Consolas', monospace;
+    font-size: 0.85rem;
+  }
+  .code-block .cmd { color: #f97316; }
+  .code-block .str { color: #10b981; }
+  .code-block .opt { color: #fbbf24; }
+  .code-block .comment { color: #64748b; }
+
+  /* Footer */
+  .footer {
+    text-align: center;
+    color: #64748b;
+    padding: 2rem 0;
+    font-size: 0.85rem;
+    border-top: 1px solid #1e1e2e;
+    margin-top: 3rem;
+  }
+  .footer a { color: #f97316; text-decoration: none; }
+
+  @media (max-width: 600px) {
+    .hero h1 { font-size: 2rem; }
+    .tool-grid, .pricing-grid { grid-template-columns: 1fr; }
+  }
+</style>
+</head>
+<body>
+<div class="gradient-bg">
+<div class="container">
+
+  <!-- Hero -->
+  <div class="hero">
+    <h1>WebHooker 🔗</h1>
+    <p class="subtitle">Webhook Tester & Inspector MCP Server</p>
+    <div class="badge-row">
+      <span class="badge">MCP 1.0</span>
+      <span class="badge">8 Tools</span>
+      <span class="badge">JSON-RPC 2.0</span>
+      <span class="badge">Smithery</span>
+    </div>
+    <a href="#pricing" class="cta-btn">Get Started — $9/mo Pro</a>
+  </div>
+
+  <!-- Tools -->
+  <h2 class="section-title">🛠️ Tools</h2>
+  <div class="tool-grid">
+    <div class="tool-card">
+      <div class="tool-name">webhook_receive</div>
+      <div class="tool-desc">Receive and store webhook payloads with method, headers, body, and source labeling.</div>
+    </div>
+    <div class="tool-card">
+      <div class="tool-name">webhook_list</div>
+      <div class="tool-desc">List recently received webhooks, filterable by HTTP method.</div>
+    </div>
+    <div class="tool-card">
+      <div class="tool-name">webhook_inspect</div>
+      <div class="tool-desc">Get full details: headers, body, hash, timestamp for any stored webhook.</div>
+    </div>
+    <div class="tool-card">
+      <div class="tool-name">webhook_replay</div>
+      <div class="tool-desc">Generate a curl command to replay a webhook to any target URL.</div>
+    </div>
+    <div class="tool-card">
+      <div class="tool-name">webhook_forward</div>
+      <div class="tool-desc">Prepare a webhook for forwarding with custom method and target.</div>
+    </div>
+    <div class="tool-card">
+      <div class="tool-name">webhook_delete</div>
+      <div class="tool-desc">Delete a specific webhook from the session store by ID.</div>
+    </div>
+    <div class="tool-card">
+      <div class="tool-name">webhook_clear</div>
+      <div class="tool-desc">Clear all stored webhooks with one call.</div>
+    </div>
+    <div class="tool-card">
+      <div class="tool-name">webhook_generate</div>
+      <div class="tool-desc">Generate sample webhook payloads for quick testing.</div>
+    </div>
+  </div>
+
+  <!-- Code Example -->
+  <h2 class="section-title">⚡ Quick Start</h2>
+  <div class="code-block">
+    <span class="comment"># Receive a Stripe webhook</span><br>
+    <span class="cmd">webhook_receive</span> --method POST \<br>
+    &nbsp;&nbsp;--headers <span class="str">'{"Content-Type":"application/json"}'</span> \<br>
+    &nbsp;&nbsp;--body <span class="str">'{"event":"charge.succeeded","amount":2999}'</span> \<br>
+    &nbsp;&nbsp;--source <span class="str">"stripe"</span><br><br>
+    <span class="comment"># List recent webhooks</span><br>
+    <span class="cmd">webhook_list</span> --limit <span class="opt">10</span> --method <span class="opt">POST</span><br><br>
+    <span class="comment"># Replay a webhook</span><br>
+    <span class="cmd">webhook_replay</span> --webhook-id <span class="str">a1b2c3d4</span> \<br>
+    &nbsp;&nbsp;--target-url <span class="str">"https://your-app.com/webhook"</span>
+  </div>
+
+  <!-- Pricing -->
+  <h2 class="section-title" id="pricing">💰 Pricing</h2>
+  <div class="pricing-grid">
+    <div class="pricing-card">
+      <div class="plan">Free</div>
+      <div class="price">$0<span>/mo</span></div>
+      <div class="feature">50 calls per session</div>
+      <div class="feature">All 8 tools</div>
+      <div class="feature">In-memory storage</div>
+      <div class="feature">500 webhooks max</div>
+    </div>
+    <div class="pricing-card pro">
+      <div class="plan">Pro</div>
+      <div class="price">$9<span>/mo</span></div>
+      <div class="feature">Unlimited calls</div>
+      <div class="feature">All 8 tools</div>
+      <div class="feature">Priority support</div>
+      <div class="feature">Pro key: <code>PROL_AGENTPAY_DEMO</code></div>
+    </div>
+  </div>
+
+  <!-- CTA -->
+  <div style="text-align:center; margin: 2rem 0;">
+    <a href="https://buy.stripe.com/placeholder-webhooker" class="cta-btn">Upgrade to Pro →</a>
+  </div>
+
+  <!-- Footer -->
+  <div class="footer">
+    <p><strong>WebHooker 🔗</strong> — Built by <a href="https://github.com/Rumblingb">AgentPay Labs</a></p>
+    <p style="margin-top: 0.3rem;">
+      <a href="https://github.com/Rumblingb/webhooker">GitHub</a> ·
+      <a href="https://smithery.ai">Smithery</a> ·
+      <a href="LICENSE">MIT License</a>
+    </p>
+  </div>
+
+</div>
+</div>
+</body>
+</html>
